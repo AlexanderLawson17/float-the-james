@@ -1,6 +1,6 @@
 # /float — James River Float Check (Richmond, VA)
 
-A [Claude Code](https://docs.anthropic.com/en/docs/claude-code) slash command that checks real-time James River conditions across 6 USGS gauges, weather forecasts, and upstream rain to give you a go/no-go tubing verdict for Richmond's Fall Line.
+Check current James River conditions and weekend weather to decide if tubing is a go.
 
 ## Usage
 ```
@@ -21,7 +21,7 @@ Accepts a date (M/D, YYYY-MM-DD, or relative like "tomorrow"). If no date is spe
 Fetch gage height (ft) and discharge (cfs) from every James River mainstem USGS gauge. Use this URL pattern:
 `https://waterdata.usgs.gov/nwis/uv?site_no=SITE_NO&PARAmeter_cd=00065,00060`
 
-Gauges listed upstream to downstream with approximate travel time to Richmond:
+Gauges listed upstream → downstream with approximate travel time to Richmond:
 
 | Gauge | USGS Site | Travel to RVA | Notes |
 |-------|-----------|---------------|-------|
@@ -39,15 +39,15 @@ Look for a **rising pulse** — if upstream gauges are significantly higher than
 Fetch `https://howsthejamesrva.com` for the full site data:
 - Current conditions (level, flow, water temp, condition rating)
 - Best Days to Paddle forecast (ratings/scores for upcoming days)
-- Float time estimates for Pony Pasture to Reedy Creek and Reedy Creek to 14th St
+- Float time estimates for Pony Pasture → Reedy Creek and Reedy Creek → 14th St
 - Water quality / bacteria readings
 - Note: site loads dynamically, WebFetch may not get live data. If so, report what the USGS gauges show.
 
-### Step 3: Weather
+### Step 3: Weather & Wind
 
 **Richmond** — Fetch NWS forecast:
 `https://forecast.weather.gov/MapClick.php?lat=37.540759&lon=-77.433932`
-Get the target day(s) forecast — temps, precipitation chance, storms, heat advisories.
+Get the target day(s) forecast — temps, precipitation chance, storms, heat advisories, **and wind speed/direction/gusts**.
 
 **Lynchburg (upstream rain)** — Fetch NWS forecast:
 `https://forecast.weather.gov/MapClick.php?lat=37.414&lon=-79.1428`
@@ -56,6 +56,13 @@ Check for rain in the next 1-3 days that could raise Richmond levels by the targ
 **Buchanan (far upstream rain)** — Fetch NWS forecast:
 `https://forecast.weather.gov/MapClick.php?lat=37.7318&lon=-79.6800`
 Check for rain in the headwaters region (takes 3-4 days to reach RVA).
+
+**Wind context for floating:** The James flows roughly west→east through Richmond. Wind impacts:
+- E/SE wind (into your face) = slower float, harder paddling, annoying on flatwater
+- W/NW wind (at your back) = faster float, helps push you downstream
+- Calm / < 5 mph = negligible effect
+- 10-15 mph = noticeable on open water, can stall a tube on flatwater sections
+- 15+ mph with gusts = miserable in a tube, especially Huguenot Flatwater stretch
 
 ## Tubing Thresholds
 
@@ -68,14 +75,18 @@ Check for rain in the headwaters region (takes 3-4 days to reach RVA).
 | 5.5 - 7.0 ft | Strong current — fun but respect the rapids |
 | > 7.5 ft | Unsafe — do not go |
 
-Water temp above 75F = comfortable. Below 65F = cold.
+Water temp above 75°F = comfortable. Below 65°F = cold.
 
-## Routes (Richmond Fall Line)
+## Routes (experienced — will tube Class II-IV)
 
-- **Huguenot Flatwater to Pony Pasture** — Lazy flatwater, slowest at low levels
-- **Pony Pasture to Reedy Creek** — 3.8 mi, Class I-II, the standard float
-- **Pony Pasture to 14th St Takeout** — 6.1 mi, Class I-II then II-IV (Hollywood/Pipeline rapids), full day
-- **Reedy Creek to 14th St** — 2.3 mi, Class II-IV only, shortest but spiciest
+| Route | Distance | Class | Paddle Time (leisurely) | Tube Estimate | Notes |
+|-------|----------|-------|------------------------|---------------|-------|
+| Huguenot Flatwater → Pony Pasture | ~2.5 mi | Flatwater | ~1.5 hr | ~2-2.5 hr | Lazy float, slowest at low levels, most wind-exposed |
+| Pony Pasture → Reedy Creek | 3.8 mi | I-II | 3h 40m | ~4-5 hr | The standard float, some rapids |
+| Reedy Creek → 14th St Takeout | 2.3 mi | II-IV | 2h 13m | ~3 hr | Shortest but spiciest, Hollywood/Pipeline rapids |
+| Pony Pasture → 14th St Takeout | 6.1 mi | I-II → II-IV | ~5-6 hr | ~6-8 hr | Full day, combines both sections |
+
+Tube estimates assume current-only propulsion (no paddling) and add ~30-50% to paddle times depending on water level. Lower water = more time due to getting stuck on rocks.
 
 ## Output Format
 
@@ -84,36 +95,33 @@ Provide a concise report:
 ```
 JAMES RIVER FLOAT REPORT — [date]
 
-UPSTREAM GAUGES (downstream order)
+UPSTREAM GAUGES (↓ = downstream)
   Buchanan:     X.XX ft / XXX cfs   [rising/falling/steady] — 3-4 days out
   Holcomb Rock: X.XX ft / XXX cfs   [rising/falling/steady] — 2-3 days out
   Bent Creek:   X.XX ft / XXX cfs   [rising/falling/steady] — 2 days out
   Scottsville:  X.XX ft / X,XXX cfs [rising/falling/steady] — 1.5 days out
   Cartersville: X.XX ft / X,XXX cfs [rising/falling/steady] — 1 day out
-  > Westham:    X.XX ft / X,XXX cfs [rising/falling/steady] — FLOAT GAUGE
-  Water temp:   XX F
+  ► Westham:    X.XX ft / X,XXX cfs [rising/falling/steady] — FLOAT GAUGE
+  Water temp:   XX°F
 
 PULSE CHECK: [Is there a wave moving downstream? e.g., "Scottsville 40% higher than
   Westham — expect bump in ~1.5 days" or "Flat across all gauges — no help coming"]
 
 WEATHER ([target day])
-  High: XX F
+  High: XX°F
   Rain: XX% chance
   Storms: [yes/no, timing]
+  Wind: XX mph [direction] gusting XX — [impact: tailwind/headwind/crosswind/calm]
   Upstream rain (Buchanan/Lynchburg): [summary + when it would arrive at RVA]
+
+FLOAT ESTIMATES (at current level)
+  Huguenot → Pony Pasture:  ~2.5 mi  | tube ~X-X hr  | [wind impact]
+  Pony Pasture → Reedy Crk: 3.8 mi   | tube ~X-X hr  | [wind impact]
+  Reedy Crk → 14th St:      2.3 mi   | tube ~X hr    | [wind impact]
+  Full run (PP → 14th):     6.1 mi   | tube ~X-X hr  | [wind impact]
 
 VERDICT: [GO / MARGINAL / NO GO]
   [1-2 sentence explanation]
-  Best route: [recommendation based on level]
+  Best route: [recommendation based on level + wind]
 ```
 
-## Customization
-
-This command is built for Richmond, VA but you can adapt it for any river system by:
-
-1. Swapping the USGS site numbers for your local gauges
-2. Adjusting the tubing thresholds for your river's characteristics
-3. Updating the NWS forecast coordinates for your area
-4. Modifying the routes section for your local put-in/take-out spots
-
-Find USGS gauge stations at: https://waterdata.usgs.gov/nwis
