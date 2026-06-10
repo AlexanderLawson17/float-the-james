@@ -8,8 +8,10 @@ Pulls real-time data from 6 USGS gauges, NWS weather forecasts, and [How's the J
 
 - Reads all 6 mainstem James River USGS gauges from Buchanan to Richmond
 - Detects upstream water pulses (rain in Lynchburg takes 2-3 days to reach RVA)
-- Checks Richmond weather + upstream rain forecasts
+- Checks Richmond + upstream weather, wind speed/direction, and rain forecasts
+- Estimates tube float times per route adjusted for water level and wind
 - Gives a GO / MARGINAL / NO GO verdict with route recommendation
+- Optionally texts you the summary via iMessage (macOS)
 
 ## Install
 
@@ -34,28 +36,36 @@ cp float.md .claude/commands/float.md
 ## Example output
 
 ```
-JAMES RIVER FLOAT REPORT — 2026-06-08
+JAMES RIVER FLOAT REPORT — Saturday 6/13/2026
 
 UPSTREAM GAUGES (downstream order)
-  Buchanan:     2.35 ft / 629 cfs   [steady]    — 3-4 days out
-  Holcomb Rock: 4.31 ft / 961 cfs   [steady]    — 2-3 days out
-  Bent Creek:   ---                              — 2 days out
-  Scottsville:  3.08 ft / 1,400 cfs [steady]    — 1.5 days out
-  Cartersville: 0.98 ft / 1,330 cfs [steady]    — 1 day out
-  > Westham:    3.81 ft / 1,470 cfs [falling]   — FLOAT GAUGE
+  Buchanan:     2.35 ft /   629 cfs [steady]  — 3-4 days out
+  Holcomb Rock: 4.31 ft /   961 cfs [steady]  — 2-3 days out
+  Bent Creek:   2.75 ft /   662 cfs [steady]  — 2 days out
+  Scottsville:  3.08 ft / 1,400 cfs [steady]  — 1.5 days out
+  Cartersville: 0.98 ft / 1,330 cfs [steady]  — 1 day out
+  > Westham:    3.73 ft / 1,320 cfs [falling] — FLOAT GAUGE
   Water temp:   82.6 F
 
-PULSE CHECK: Flat across all gauges — no help coming
+PULSE CHECK: Flat across all 6 gauges — no wave building. No help coming.
 
 WEATHER (Saturday 6/13)
-  High: 94 F
-  Rain: 0% chance
+  High: 92 F
+  Rain: 0% — sunny
   Storms: no
-  Upstream rain: Wed 60% in Lynchburg, 0.1-0.25 in expected
+  Wind: W 5 mph — slight tailwind, negligible
+  Upstream rain: Wed 70-80% but light (0.1-0.25 in). Not enough to raise levels.
 
-VERDICT: MARGINAL
-  3.81 ft is on the low side for tubing — expect rock scraping in shallow sections.
-  Best route: Pony Pasture to Reedy Creek (3.8 mi, Class I-II)
+FLOAT ESTIMATES (at 3.73 ft — low water)
+  Huguenot > Pony Pasture:  ~2.5 mi  | tube ~2.5-3 hr  | tailwind helps
+  Pony Pasture > Reedy Crk: 3.8 mi   | tube ~5-6 hr    | slow, lots of dragging
+  Reedy Crk > 14th St:      2.3 mi   | tube ~3-3.5 hr  | rapids concentrate flow
+  Full run (PP > 14th):     6.1 mi   | tube ~7-9 hr    | all-day commitment
+
+VERDICT: MARGINAL / NO GO
+  3.73 ft and falling. More walking than floating at this level.
+  Best play: hang at Pony Pasture, swim rapids, beers on rocks.
+  If you must float: Reedy Crk > 14th St is least affected by low water.
 ```
 
 ## Gauges
