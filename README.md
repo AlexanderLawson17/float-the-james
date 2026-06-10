@@ -69,6 +69,16 @@ VERDICT: MARGINAL
 | Cartersville | [02035000](https://waterdata.usgs.gov/monitoring-location/USGS-02035000/) | ~1 day |
 | Westham (Richmond) | [02037500](https://waterdata.usgs.gov/monitoring-location/USGS-02037500/) | You are here |
 
+## iMessage notifications (optional)
+
+On macOS, the command can text you the summary via iMessage. Create `~/.claude/.env.local`:
+
+```bash
+FLOAT_PHONE_NUMBER=+15551234567
+```
+
+If the env var isn't set, the text offer is skipped silently. See `float.md` for full setup details.
+
 ## Adapt for your river
 
 This is built for Richmond but works for any river. Swap the USGS site numbers, adjust thresholds, update NWS coordinates, and change the routes. See the customization section in `float.md`.

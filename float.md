@@ -125,3 +125,26 @@ VERDICT: [GO / MARGINAL / NO GO]
   Best route: [recommendation based on level + wind]
 ```
 
+## iMessage Notifications (optional, macOS only)
+
+After the report, the command can offer to text you a summary via iMessage. This requires:
+
+1. **macOS** with Messages.app configured for iMessage
+2. **Accessibility permissions** for osascript (System Settings > Privacy > Accessibility)
+3. **A `.env.local` file** with your phone number (never committed to git)
+
+### Setup
+
+Create `~/.claude/.env.local` (or `.env.local` in your project root):
+
+```bash
+# /float — iMessage notification number
+FLOAT_PHONE_NUMBER=+15551234567
+```
+
+The command reads `FLOAT_PHONE_NUMBER` from `~/.claude/.env.local` at runtime. If the file or variable doesn't exist, the text offer is silently skipped and the report is displayed normally.
+
+Add `.env.local` to your `.gitignore`:
+```
+.env*.local
+```
